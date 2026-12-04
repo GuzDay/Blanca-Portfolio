@@ -32,7 +32,7 @@ const elementos = await Promise.all(
         </figure>
       ) : (
         <figure class="lluvia-foto" data-discreta={DISIMULADAS.has(elemento.nombre) || undefined}>
-          <Foto imagen={elemento.imagen} alt="" sizes="(max-width: 700px) 22vw, 10vw" calidad={elemento.calidad} />
+          <Foto imagen={elemento.imagen} alt="" sizes="(max-width: 700px) 32vw, 13vw" calidad={elemento.calidad} />
         </figure>
       ),
     )
@@ -52,7 +52,7 @@ const elementos = await Promise.all(
 
     // La pantalla se reparte en carriles verticales. En cada carril solo cae una
     // foto a la vez y todas bajan al mismo ritmo, así que nunca se tapan.
-    const anchoCarril = () => (movil() ? 31 : 12); // % del ancho de pantalla
+    const anchoCarril = () => (movil() ? 33 : 14); // % del ancho de pantalla
     const ocupacion = new Map<number, HTMLElement>();
     const DURACION = 7000; // todas tardan lo mismo: si no, unas alcanzarían a otras
 
@@ -118,8 +118,8 @@ const elementos = await Promise.all(
           ? azar(22, 24)
           : azar(7.5, 8.5)
         : movil()
-          ? azar(26, 30)
-          : azar(9.5, 11);
+          ? azar(29, 32)
+          : azar(11.5, 13);
       const ancho = Math.min(carril - 1, suyo);
       gota.style.width = `${ancho}vw`;
       gota.style.top = '-12vh'; // empieza justo encima del borde, no muy arriba
