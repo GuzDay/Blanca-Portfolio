@@ -32,7 +32,7 @@ const elementos = await Promise.all(
         </figure>
       ) : (
         <figure class="lluvia-foto" data-discreta={DISIMULADAS.has(elemento.nombre) || undefined}>
-          <Foto imagen={elemento.imagen} alt="" sizes="(max-width: 700px) 32vw, 13vw" calidad={elemento.calidad} />
+          <Foto imagen={elemento.imagen} alt="" sizes="(max-width: 700px) 50vw, 20vw" calidad={elemento.calidad} />
         </figure>
       ),
     )
@@ -120,9 +120,18 @@ const elementos = await Promise.all(
         : movil()
           ? azar(29, 32)
           : azar(11.5, 13);
-      const ancho = Math.min(carril - 1, suyo);
-      gota.style.width = `${ancho}vw`;
+      // El tamaño se piensa para una vertical. Una horizontal con el mismo ancho
+      // se ve mucho más pequeña (la mitad de alta), así que se ensancha hasta
+      // ocupar lo mismo que una vertical, aunque necesite dos carriles.
+      const anchoCarrilReal = 100 / cuantos;
+      gota.style.width = `${suyo}vw`;
       gota.style.top = '-12vh'; // empieza justo encima del borde, no muy arriba
+      const medida = gota.getBoundingClientRect();
+      const proporcion = medida.height ? medida.width / medida.height : 2 / 3;
+      const ensanche = proporcion > 1 ? Math.min(1.5, Math.sqrt(1.5 * proporcion)) : 1;
+      const carriles = ensanche > 1 ? 2 : 1;
+      const ancho = Math.min(carriles * anchoCarrilReal - 1, suyo * ensanche);
+      gota.style.width = `${ancho}vw`;
 
       const alto = gota.getBoundingClientRect().height || 200;
 
@@ -134,13 +143,19 @@ const elementos = await Promise.all(
         return !caja.height || caja.top > alto + 12;
       };
 
-      const orden = Array.from({ length: cuantos }, (_, i) => i).sort(() => Math.random() - 0.5);
-      const elegido = orden.find(libre);
+      // Se busca un hueco con tantos carriles seguidos libres como haga falta
+      const inicios = Array.from({ length: cuantos - carriles + 1 }, (_, i) => i).sort(
+        () => Math.random() - 0.5,
+      );
+      const elegido = inicios.find((i) =>
+        Array.from({ length: carriles }, (_, k) => i + k).every(libre),
+      );
       if (elegido === undefined) return false;
 
-      ocupacion.set(elegido, gota);
-      const sitio = elegido * (100 / cuantos);
-      const sobra = Math.max(0, 100 / cuantos - ancho);
+      const suyos = Array.from({ length: carriles }, (_, k) => elegido + k);
+      for (const indice of suyos) ocupacion.set(indice, gota);
+      const sitio = elegido * anchoCarrilReal;
+      const sobra = Math.max(0, carriles * anchoCarrilReal - ancho);
       gota.style.left = `${sitio + azar(0, sobra)}vw`;
 
       // Cae recta, sin desviarse a los lados
@@ -158,7 +173,7 @@ const elementos = await Promise.all(
       cayendo.add(caida);
       caida.onfinish = () => {
         cayendo.delete(caida);
-        if (ocupacion.get(elegido) === gota) ocupacion.delete(elegido);
+        for (const indice of suyos) if (ocupacion.get(indice) === gota) ocupacion.delete(indice);
         alTerminar();
       };
       return true;
