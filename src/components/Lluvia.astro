@@ -121,14 +121,14 @@ const elementos = await Promise.all(
           ? azar(29, 32)
           : azar(11.5, 13);
       // El tamaño se piensa para una vertical. Una horizontal con el mismo ancho
-      // se ve mucho más pequeña (la mitad de alta), así que se ensancha hasta
-      // ocupar lo mismo que una vertical, aunque necesite dos carriles.
+      // se ve mucho más pequeña (la mitad de alta), así que se ensancha un poco
+      // (hasta 1,25 veces), aunque necesite dos carriles.
       const anchoCarrilReal = 100 / cuantos;
       gota.style.width = `${suyo}vw`;
       gota.style.top = '-12vh'; // empieza justo encima del borde, no muy arriba
       const medida = gota.getBoundingClientRect();
       const proporcion = medida.height ? medida.width / medida.height : 2 / 3;
-      const ensanche = proporcion > 1 ? Math.min(1.5, Math.sqrt(1.5 * proporcion)) : 1;
+      const ensanche = proporcion > 1 ? Math.min(1.25, Math.sqrt(1.5 * proporcion)) : 1;
       const carriles = ensanche > 1 ? 2 : 1;
       const ancho = Math.min(carriles * anchoCarrilReal - 1, suyo * ensanche);
       gota.style.width = `${ancho}vw`;
